@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สแกนไลเคน | ไลเคนเลนส์</title>
+<meta name="theme-color" content="#0a6a5e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body data-page="scan">
+<main id="main" class="wrap page">
+  <div class="scan-grid">
+    <section class="scan-left" aria-label="ถ่ายหรืออัปโหลดภาพ">
+      <h1>สแกนไลเคน</h1>
+      <p class="hint" style="margin:6px 0 14px">วางไลเคนให้อยู่กลางกรอบ ถ่ายให้ใกล้ประมาณ 10 ถึง 20 เซนติเมตร</p>
+
+      <div class="vf vf-live" id="vf">
+        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
+        <div class="vf-in" id="vfEmpty">
+          <span class="vf-plate"><span class="plate" style="display:block" id="vfPlate"></span></span>
+          <span class="hint">ยังไม่มีภาพ</span>
+        </div>
+      </div>
+
+      <div class="scan-actions">
+        <button class="btn btn-primary" id="btnCam" type="button"></button>
+        <button class="btn btn-line" id="btnUp" type="button"></button>
+        <button class="btn btn-line" id="btnShot" type="button" hidden></button>
+        <button class="btn btn-line" id="btnCancel" type="button" hidden>ยกเลิก</button>
+      </div>
+      <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fileUp" accept="image/*" hidden>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="scan-right" aria-label="ผลลัพธ์" aria-live="polite">
+      <div id="intro">
+        <div class="act" style="margin-top:6px">
+          <h3 class="lab lab-act">ถ่ายอย่างไรให้อ่านง่าย</h3>
+          <ul>
+            <li>ถ่ายใกล้ให้เห็นขอบและผิวของไลเคน และเห็นพื้นผิวที่มันขึ้นอยู่</li>
+            <li>เลือกแสงสม่ำเสมอ หลีกเลี่ยงเงาเข้มและแดดจัดที่ทำให้สีขาวจ้า</li>
+            <li>ถือให้นิ่ง ถ้าภาพเบลอให้ถ่ายใหม่</li>
+            <li>ถ่ายอีกภาพให้กว้างขึ้น เห็นต้นไม้หรือกำแพงรอบๆ เพื่อดูบริบท</li>
+          </ul>
+        </div>
+      </div>
+      <div class="key-pick" id="keyPick"></div>
+      <article class="res" id="res"></article>
+    </section>
+  </div>
+</main>
+
+<script src="data.js?v=5"></script>
+<script src="plates.js?v=5"></script>
+<script src="store.js?v=5"></script>
+<script src="shell.js?v=5"></script>
+<script src="config.js?v=5"></script>
+<script src="analyze.js?v=5"></script>
+<script src="scan.js?v=5"></script>
+</body>
+</html>

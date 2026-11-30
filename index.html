@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ไลเคนเลนส์ สแกนไลเคน อ่านสัญญาณคุณภาพอากาศ</title>
+<meta name="description" content="ถ่ายรูปหรืออัปโหลดภาพไลเคน เพื่อดูกลุ่ม ลักษณะเด่น และสัญญาณคุณภาพอากาศของจุดที่สำรวจ">
+<meta name="theme-color" content="#0a6a5e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body data-page="home">
+<main id="main" class="wrap page">
+  <h1>สำรวจไลเคน อ่านสัญญาณอากาศ</h1>
+  <p class="home-lead">ถ่ายรูปไลเคนที่พบ แล้วดูว่าเป็นกลุ่มไหน บอกอะไรเกี่ยวกับอากาศบริเวณนั้น พร้อมเก็บผลไว้เทียบทีละจุด</p>
+
+  <div class="home-grid">
+    <a class="vf" href="scan.html" aria-label="สแกนหรืออัปโหลดรูปไลเคน">
+      <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
+      <span class="vf-in">
+        <span class="vf-plate" id="homePlate"></span>
+        <span class="btn btn-primary"><span id="icScan"></span>สแกน / อัปโหลดรูป</span>
+      </span>
+    </a>
+
+    <div class="rows">
+      <a class="row" href="history.html" id="histRow">
+        <span class="row-thumb" id="histThumb"></span>
+        <span><h2>ประวัติการสแกน</h2><p id="histSub">ยังไม่มีการสแกน</p></span>
+        <span class="go" id="icGo1"></span>
+      </a>
+      <a class="row" href="library.html">
+        <span class="strip" id="libStrip" aria-hidden="true"></span>
+        <span><h2>คลังความรู้</h2><p>ไลเคน 5 กลุ่มตามรูปร่าง พร้อมจุดสังเกตและความทนมลพิษ</p></span>
+        <span class="go" id="icGo2"></span>
+      </a>
+    </div>
+  </div>
+
+  <p class="note disc">ไลเคนบอกแนวโน้มคุณภาพอากาศที่สะสมมานานหลายปี ไม่ใช่ค่าฝุ่นรายวัน ใช้ร่วมกับค่า PM2.5 จากแหล่งข้อมูลทางการเมื่อต้องตัดสินใจเรื่องสุขภาพ</p>
+</main>
+
+<script src="data.js?v=5"></script>
+<script src="plates.js?v=5"></script>
+<script src="store.js?v=5"></script>
+<script src="shell.js?v=5"></script>
+<script src="home.js?v=5"></script>
+</body>
+</html>
