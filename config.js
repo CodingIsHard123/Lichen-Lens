@@ -9,7 +9,7 @@
 
    Leave both empty to run without AI (on-device estimate and pick-a-group list). */
 window.LL_CONFIG = {
-  GEMINI_KEY: 'AQ.Ab8RN6JGi3bbF0LWd9VtgJ3HHoxUXsFvqEyTutO9TTQxWu9k5w',
+  GEMINI_KEY: 'AQ.Ab8RN6K6J1L7MeTLM5qLrG3McVsS66B9rgrLEubIQZvrUPzMaw',
   PROXY_URL: '',
   MODEL: 'gemini-3.5-flash-lite'
 };
