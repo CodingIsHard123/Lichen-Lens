@@ -67,6 +67,14 @@
   }
   function clearOut() { res.className = 'res'; res.innerHTML = ''; pick.className = 'key-pick'; pick.innerHTML = ''; intro.hidden = true; }
 
+  /* The AI could not read the photo: show no result at all, only one line saying so. */
+  function fail(msg) {
+    res.className = 'res'; res.innerHTML = '';
+    pick.className = 'key-pick'; pick.innerHTML = '';
+    intro.hidden = false;
+    say(msg + ' ลองถ่ายหรือเลือกภาพใหม่', true);
+  }
+
   function handle(file) {
     clearOut();
     say('กำลังเตรียมภาพ...');
@@ -76,22 +84,18 @@
       var warn = prep.quality.issues.join(' · ');
       var hasAI = MOCK || A.available;
       var line = document.createElement('div'); line.className = 'scanline'; vf.appendChild(line);
-      busy(hasAI ? 'กำลังส่งภาพให้ AI วิเคราะห์ อาจใช้เวลา 5 ถึง 20 วินาที' : 'กำลังตรวจสีและลายเส้นของภาพในเครื่อง');
+      if (!hasAI) { line.remove(); fail('ยังไม่ได้เปิดใช้ AI วิเคราะห์ภาพ'); return; }
+      busy('กำลังส่งภาพให้ AI วิเคราะห์ อาจใช้เวลา 5 ถึง 20 วินาที');
       say(warn);
       var t0 = Date.now(), wait = function (r) { /* keep the busy state visible at least 1.2 s */
         return new Promise(function (ok) { setTimeout(function () { ok(r); }, Math.max(0, 1200 - (Date.now() - t0))); });
       };
-      var job = hasAI ? A.run(prep, MOCK) : A.estimate(prep);
-      job.then(wait).then(function (r) {
+      A.run(prep, MOCK).then(wait).then(function (r) {
         line.remove();
-        if (!r) throw new Error('อ่านภาพไม่ได้');
         onResult(r);
       }).catch(function (err) {
         line.remove();
-        A.estimate(prep).then(function (r) {
-          var m = err && err.message && err.message !== 'NO_KEY' ? err.message : 'วิเคราะห์ด้วย AI ไม่สำเร็จ';
-          if (r) { onResult(r); say(m + ' จึงแสดงผลประเมินเบื้องต้นในเครื่องแทน', true); } else { say(m, true); showPick('เลือกกลุ่มเองจากการเทียบกับภาพอ้างอิง'); }
-        });
+        fail(err && err.message && err.message !== 'NO_KEY' ? err.message : 'วิเคราะห์ภาพไม่สำเร็จ');
       });
     }).catch(function (err) { say(err.message || 'อ่านภาพไม่ได้', true); intro.hidden = false; });
   }
@@ -123,7 +127,7 @@
   function onResult(r) {
     current.result = r;
     if (!r.isLichen) { renderNot(r); return; }
-    if (r.form === 'unknown') { showPick('AI ยังระบุกลุ่มไม่ได้ ' + (r.reason || '') + ' เลือกกลุ่มเองจากการเทียบภาพได้'); return; }
+    if (r.form === 'unknown') { fail('AI ระบุกลุ่มไลเคนจากภาพนี้ไม่ได้'); return; }
     var lv = levelFor(r), entry = {
       id: S.newId(), ts: Date.now(), thumb: current.prep.thumb, form: r.form, level: lv.id, confidence: r.confidence,
       method: r.method, substrate: r.substrate, genus: r.genus, place: '', lat: null, lon: null
