@@ -12,7 +12,7 @@
   function group(id) {
     var g = D.GROUPS[id], lv = D.LEVELS[g.level], n = D.FORMS.indexOf(id) + 1, h = '<div class="art">';
     h += '<figure class="fig"><div class="plate">' + window.LL_PLATE(id) + '</div><figcaption><b>ภาพที่ ' + n + '</b>ภาพวาดอ้างอิงไลเคนกลุ่ม' + esc(g.th) + ' (ภาพประกอบ ไม่ใช่ภาพถ่ายจริง)</figcaption></figure>';
-    h += '<div><h2>' + esc(g.th) + ' <span style="font-family:var(--f-body);font-size:1rem;color:var(--ink-3)">' + g.en + '</span></h2><p style="margin:2px 0 14px;color:var(--ink-2)">' + esc(g.tag) + '. ' + esc(g.summary) + '</p>';
+    h += '<div><h2>' + esc(g.th) + ' <span style="font-family:var(--f-body);font-size:1rem;color:var(--ink-3)">' + g.en + '</span></h2><p style="margin:2px 0 14px;color:var(--ink-2)">' + esc(g.tag) + ' ' + esc(g.summary) + '</p>';
     h += '<dl class="facts" style="margin:0">' +
       '<div><dt>พบได้ที่</dt><dd>' + esc(g.habitat) + '</dd></div>' +
       '<div><dt>ความทนมลพิษ</dt><dd>' + L.tolBar(g.tol) + ' ' + esc(g.tolLabel) + '</dd></div>' +

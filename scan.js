@@ -147,9 +147,9 @@
   function render() {
     var r = current.result, g = D.GROUPS[r.form], lv = levelFor(r), L0 = D.LEVELS[lv.id];
     var h = '';
-    h += '<div class="res-head"><h2>' + esc(g.th) + '</h2><span class="en">' + g.en + '</span></div><p style="margin:0;color:var(--ink-2)">' + esc(g.tag) + '. ' + esc(g.summary) + '</p>';
-    h += '<div class="meta"><span class="chip">' + esc(METHOD[r.method] || '') + '</span>';
-    if (r.method === 'gemini' || r.method === 'mock' || r.method === 'local') h += '<span class="chip' + (r.confidence === 'low' ? ' warnc' : '') + '">ความมั่นใจ' + D.CONF[r.confidence] + '</span>';
+    h += '<div class="res-head"><h2>' + esc(g.th) + '</h2><span class="en">' + g.en + '</span></div><p style="margin:0;color:var(--ink-2)">' + esc(g.tag) + ' ' + esc(g.summary) + '</p>';
+    h += '<div class="meta">';
+    if (r.method === 'gemini' || r.method === 'mock') h += '<span class="chip' + (r.confidence === 'low' ? ' warnc' : '') + '">ความมั่นใจ' + D.CONF[r.confidence] + '</span>';
     if (r.substrate && r.substrate !== 'other') h += '<span class="chip">พื้นผิว: ' + D.SUBSTRATES[r.substrate] + '</span>';
     if (r.genus) h += '<span class="chip">อาจเป็นสกุล <i class="latin">' + esc(r.genus) + '</i></span>';
     h += '</div>';
@@ -159,14 +159,12 @@
     r.issues.forEach(function (t) { h += '<p class="hint" style="margin-top:8px">' + esc(t) + '</p>'; });
 
     /* figures */
-    h += '<div class="fig-pair sec"><figure class="fig"><div class="plate" style="position:relative;line-height:0"><img alt="ภาพที่ถ่าย" src="' + current.prep.dataUrl + '" style="width:100%;height:auto;display:block"><div class="pins">';
-    r.features.forEach(function (p, i) { h += '<span class="pin" style="left:' + (p.x * 100).toFixed(1) + '%;top:' + (p.y * 100).toFixed(1) + '%">' + (i + 1) + '</span>'; });
-    h += '</div></div><figcaption><b>ภาพที่ 1</b>ภาพที่สแกน' + (r.features.length ? ' ตัวเลขชี้จุดสังเกต' : '') + '</figcaption></figure>';
+    h += '<div class="fig-pair sec"><figure class="fig"><div class="plate" style="position:relative;line-height:0"><img alt="ภาพที่ถ่าย" src="' + current.prep.dataUrl + '" style="width:100%;height:auto;display:block"></div><figcaption><b>ภาพที่ 1</b>ภาพที่สแกน</figcaption></figure>';
     h += '<figure class="fig"><div class="plate">' + window.LL_PLATE(r.form) + '</div><figcaption><b>ภาพที่ 2</b>ภาพวาดอ้างอิงกลุ่ม' + esc(g.th) + '</figcaption></figure></div>';
     if (r.features.length) {
-      h += '<ul class="legend">';
+      h += '<div class="sec"><h3 class="lab">ลักษณะที่พบในภาพนี้</h3><ul class="legend" style="margin-top:0">';
       r.features.forEach(function (p, i) { h += '<li><b>' + (i + 1) + '</b><span>' + esc(p.label) + '</span></li>'; });
-      h += '</ul><p class="hint" style="margin-top:6px">ตำแหน่งตัวเลขเป็นการประมาณโดย AI</p>';
+      h += '</ul></div>';
     }
     if (r.reason && r.method === 'gemini') h += '<p class="sec" style="margin-bottom:0"><b>เหตุผล:</b> ' + esc(r.reason) + '</p>';
 
