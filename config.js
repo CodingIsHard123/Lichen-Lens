@@ -8,5 +8,5 @@
 
    Leave PROXY_URL empty to run without AI (on-device estimate and pick-a-group list). */
 window.LL_CONFIG = {
-  PROXY_URL: ''
+  PROXY_URL: 'https://lichenlens-proxy.jaktam15462.workers.dev'
 };
