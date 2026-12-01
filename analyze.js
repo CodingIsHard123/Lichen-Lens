@@ -54,38 +54,8 @@
     });
   }
 
-  /* ---------- AI: direct (key in config.js) or through a proxy ---------- */
-  var CFG = window.LL_CONFIG || {};
-  var PROXY = CFG.PROXY_URL || '';
-  var KEY = CFG.GEMINI_KEY || '';
-  var MODEL = CFG.MODEL || 'gemini-3.5-flash-lite';
-
-  var SYSTEM = 'You help Thai students identify the GROWTH FORM of lichens from photos taken in the field. ' +
-    'Decide only from what is visible. Growth forms: crustose (flat crust fused to the surface, cannot be lifted, no lobes), ' +
-    'foliose (flat leaf-like lobes with free edges), fruticose (shrubby or hanging branched threads attached at a base), ' +
-    'squamulose (small overlapping scales with raised edges, often on soil), leprose (powdery granular, no skin). ' +
-    'Be conservative: if the photo is too blurry, too far, or could be moss, algae, fungus, liverwort or paint, say is_lichen=false or growth_form=unknown with low confidence. ' +
-    'Never claim a species. genus_guess is an optional Latin genus, or an empty string if unsure. ' +
-    'features: up to 3 visible identifying features, each with a short Thai label (at most 6 words) and the approximate centre as x,y fractions 0..1 of the image width and height (0,0 is top-left). ' +
-    'setting_cues: one Thai sentence about what the surroundings suggest (tree type, shade, wall, road). ' +
-    'photo_issues: Thai notes on how to take a better photo, empty if the photo is fine. ' +
-    'reason: one or two Thai sentences saying why you chose this form.';
-  var FORMS_ = ['crustose', 'foliose', 'fruticose', 'squamulose', 'leprose'];
-  var SCHEMA = {
-    type: 'object', additionalProperties: false,
-    required: ['is_lichen', 'growth_form', 'confidence', 'alt_form', 'substrate', 'setting_cues', 'genus_guess', 'features', 'photo_issues', 'reason'],
-    properties: {
-      is_lichen: { type: 'boolean' },
-      growth_form: { type: 'string', enum: FORMS_.concat(['unknown']) },
-      confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
-      alt_form: { type: 'string', enum: FORMS_.concat(['none']) },
-      substrate: { type: 'string', enum: ['tree_bark', 'rock', 'soil', 'concrete_wall', 'roof_tile', 'leaf', 'other'] },
-      setting_cues: { type: 'string' }, genus_guess: { type: 'string' },
-      features: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['label', 'x', 'y'], properties: { label: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' } } } },
-      photo_issues: { type: 'array', items: { type: 'string' } },
-      reason: { type: 'string' }
-    }
-  };
+  /* ---------- AI through the proxy (the Gemini key never reaches the browser) ---------- */
+  var PROXY = (window.LL_CONFIG && window.LL_CONFIG.PROXY_URL) || '';
 
   function parseJson(text) {
     try { return JSON.parse(text); } catch (e) { /* try to cut out the object */ }
@@ -108,39 +78,6 @@
   }
 
 
-  function callGoogle(body) {
-    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(MODEL) + ':generateContent', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) { return { status: res.status, data: data }; });
-    }, function () {
-      throw new Error('เชื่อมต่อบริการวิเคราะห์ภาพไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
-    });
-  }
-
-  function postDirect(base64) {
-    var body = {
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: base64 } }, { text: 'ภาพนี้คือไลเคนกลุ่มไหน ตอบเป็น JSON ตาม schema' }] }],
-      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, thinkingConfig: { thinkingLevel: 'minimal' } }
-    };
-    return callGoogle(body).then(function (r) {
-      var e = errInfo(r);
-      if (r.status === 400 && e.status === 'INVALID_ARGUMENT' && !/API key/i.test(e.msg)) {
-        var plain = JSON.parse(JSON.stringify(body));
-        delete plain.generationConfig.thinkingConfig;
-        if (/schema/i.test(e.msg)) {
-          delete plain.generationConfig.responseJsonSchema;
-          plain.systemInstruction.parts[0].text += ' Reply with JSON only, with these keys: ' + Object.keys(SCHEMA.properties).join(', ') + '.';
-        }
-        return callGoogle(plain);
-      }
-      return r;
-    });
-  }
-
   function errInfo(r) {
     var e = r.data && r.data.error ? r.data.error : {};
     return { status: e.status || '', msg: e.message || '' };
@@ -150,7 +87,7 @@
     var e = errInfo(r);
     if (r.status === 429 || e.status === 'RESOURCE_EXHAUSTED') return 'วันนี้มีคนใช้บริการ AI ฟรีเต็มโควตาแล้ว รอสักครู่หรือพรุ่งนี้แล้วลองใหม่';
     if (r.status === 403 && e.msg === 'origin not allowed') return 'เว็บนี้ยังไม่ได้รับอนุญาตให้ใช้บริการ AI แจ้งผู้ดูแลเว็บ';
-    if (r.status === 401 || r.status === 403 || /API key|API_KEY|proxy has no key/i.test(e.msg)) return KEY ? 'API key ของ Gemini ไม่ถูกต้องหรือถูกระงับ ตรวจคีย์ในไฟล์ config.js' : 'บริการ AI ตั้งค่าคีย์ไม่ถูกต้อง แจ้งผู้ดูแลเว็บ';
+    if (r.status === 401 || r.status === 403 || /API key|API_KEY|proxy has no key/i.test(e.msg)) return 'บริการ AI ตั้งค่าคีย์ไม่ถูกต้องหรือคีย์ถูกระงับ แจ้งผู้ดูแลเว็บ';
     if (e.status === 'FAILED_PRECONDITION') return 'โควตาฟรีของ Gemini ยังไม่เปิดให้ในประเทศหรือโปรเจกต์นี้ แจ้งผู้ดูแลเว็บ';
     if (r.status === 400 && e.msg === 'bad image') return 'ภาพใหญ่เกินไปหรืออ่านไม่ได้ ลองถ่ายหรือเลือกภาพใหม่';
     if (r.status === 404) return 'ไม่พบโมเดลที่บริการ AI ใช้ แจ้งผู้ดูแลเว็บ';
@@ -159,7 +96,7 @@
   }
 
   function ai(prep) {
-    return (KEY ? postDirect(prep.base64) : post(prep.base64)).then(function (r) {
+    return post(prep.base64).then(function (r) {
       if (r.status !== 200) throw new Error(friendlyError(r));
       var d = r.data, c = d.candidates && d.candidates[0];
       if (!c) {
@@ -258,10 +195,10 @@
   window.LL_ANALYZE = {
     estimate: estimate,
     prepare: prepare,
-    available: !!(KEY || PROXY),
+    available: !!PROXY,
     run: function (prep, useMock) {
       if (useMock) return mock(prep).then(function (j) { return normalise(j, 'mock'); });
-      if (!KEY && !PROXY) return Promise.reject(new Error('NO_KEY'));
+      if (!PROXY) return Promise.reject(new Error('NO_KEY'));
       return ai(prep).then(function (j) { return normalise(j, 'gemini'); });
     },
     manual: function (form) {

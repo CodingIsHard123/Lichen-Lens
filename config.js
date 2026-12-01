@@ -1,15 +1,12 @@
 /* LichenLens: site configuration.
 
-   GEMINI_KEY  Paste your Gemini API key between the quotes. Everyone who opens the site can read it
-               (View Source), so use a free key with no billing, only for the classroom, and replace it
-               if it leaks. Never share this file publicly with a key inside.
-   PROXY_URL   Optional safer setup: address of the Cloudflare Worker in gemini-proxy.js that holds the
-               key instead. If GEMINI_KEY is filled, the key is used and PROXY_URL is ignored.
-   MODEL       Gemini model used when GEMINI_KEY is set.
+   PROXY_URL  Address of your Cloudflare Worker (code in gemini-proxy.js). The Gemini API key is stored
+              ONLY there, as the Worker secret GEMINI_API_KEY.
 
-   Leave both empty to run without AI (on-device estimate and pick-a-group list). */
+   NEVER put an API key in this file or anywhere in the GitHub repository: it would be public,
+   and Google revokes keys that leak.
+
+   Leave PROXY_URL empty to run without AI (on-device estimate and pick-a-group list). */
 window.LL_CONFIG = {
-  GEMINI_KEY: 'AQ.Ab8RN6K6J1L7MeTLM5qLrG3McVsS66B9rgrLEubIQZvrUPzMaw',
-  PROXY_URL: '',
-  MODEL: 'gemini-3.5-flash-lite'
+  PROXY_URL: ''
 };
